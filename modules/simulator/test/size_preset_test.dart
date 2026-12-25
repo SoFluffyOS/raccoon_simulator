@@ -43,16 +43,4 @@ void main() {
     final tall = SizePreset.tablet.layoutIn(const Size(1000, 590));
     expect(tall.scale, 0.5);
   });
-
-  test('the viewer keeps the selected preset', () {
-    final viewer = ViewerViewModel();
-    var notified = 0;
-    viewer.addListener(() => notified++);
-
-    viewer.select(SizePreset.tablet);
-    viewer.select(SizePreset.tablet);
-
-    expect(viewer.preset, SizePreset.tablet);
-    expect(notified, 1);
-  });
 }

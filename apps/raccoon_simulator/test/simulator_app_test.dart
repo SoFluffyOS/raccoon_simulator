@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:raccoon_view/raccoon_view.dart';
 import 'package:simulator/simulator.dart';
 
 void main() {
@@ -80,6 +81,45 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('preset-next')));
     await tester.pump();
     expect(services.viewer.preset, SizePreset.phone);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a size button leaves the board', (tester) async {
+    final services = await open(tester, const Size(1360, 880));
+    IconToolButton button(Key key) => tester.widget(find.byKey(key));
+    final phone = PresetBarFrame.keyOf(SizePreset.phone);
+    final fit = PresetBarFrame.keyOf(SizePreset.fit);
+    expect(button(fit).selected, isTrue);
+
+    await tester.tap(find.byKey(ToolbarFrame.boardKey));
+    await tester.pump();
+    expect(find.byType(RaccoonBoard), findsOneWidget);
+    for (final preset in SizePreset.all) {
+      expect(button(PresetBarFrame.keyOf(preset)).selected, isFalse);
+    }
+
+    await tester.tap(find.byKey(phone));
+    await tester.pump();
+    expect(find.byType(RaccoonBoard), findsNothing);
+    expect(services.viewer.boardOn, isFalse);
+    expect(button(phone).selected, isTrue);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a narrow window goes from the board to the last size', (
+    tester,
+  ) async {
+    final services = await open(tester, const Size(480, 720));
+    services.viewer
+      ..select(SizePreset.phone)
+      ..showBoard();
+    await tester.pump();
+
+    await tester.tap(find.byKey(const ValueKey('preset-next')));
+    await tester.pump();
+    expect(services.viewer.shownPreset, SizePreset.phone);
 
     await tester.pumpWidget(const SizedBox());
   });

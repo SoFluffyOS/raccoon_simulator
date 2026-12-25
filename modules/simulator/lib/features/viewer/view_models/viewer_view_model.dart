@@ -1,17 +1,21 @@
 import 'package:flutter/foundation.dart';
 import 'package:simulator/features/viewer/models/models.dart';
 
-/// The size preset the viewport shows the app at, and whether it is the
-/// board instead: every running device on one canvas.
+/// What the viewport shows: one app at the size [preset], or the board,
+/// every running device on one canvas.
 final class ViewerViewModel extends ChangeNotifier {
-  ViewerViewModel({SizePreset preset = SizePreset.fit, bool boardOn = false})
-    : _preset = preset,
-      _boardOn = boardOn;
+  var _preset = SizePreset.fit;
+  var _boardOn = false;
 
-  SizePreset _preset;
-  bool _boardOn;
-
+  /// The size one app shows at, and comes back to from the board.
   SizePreset get preset => _preset;
+
+  /// [preset] while it is what shows; null on the board, where each frame
+  /// has a size of its own.
+  SizePreset? get shownPreset => switch (_boardOn) {
+    true => null,
+    false => _preset,
+  };
 
   bool get boardOn => _boardOn;
 
@@ -27,9 +31,11 @@ final class ViewerViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Shows one app at [preset], leaving the board if it is on.
   void select(SizePreset preset) {
-    if (preset == _preset) return;
+    if (preset == shownPreset) return;
     _preset = preset;
+    _boardOn = false;
     notifyListeners();
   }
 }
