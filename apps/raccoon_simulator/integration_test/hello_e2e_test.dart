@@ -74,7 +74,12 @@ void main() {
     _report('frame ${_kindOf(frame())}');
     await _screenshot(tester, '1-running');
 
-    await tester.tap(find.byType(RaccoonView));
+    // A mouse click, which touch mode sends the app as a finger's tap.
+    expect(services.viewer.touchMode, isTrue);
+    await tester.tap(
+      find.byType(RaccoonView),
+      kind: ui.PointerDeviceKind.mouse,
+    );
     await _pumpUntil(
       tester,
       () async => await centre() == _green,
@@ -167,10 +172,20 @@ void main() {
     expect(saved.readAsStringSync(), '820x1180@2\n');
     await _screenshot(tester, '5-board-tablet');
 
+    // A size button leaves the board, the size picked before it included.
+    await tester.tap(find.byKey(PresetBarFrame.keyOf(SizePreset.phone)));
+    await _pumpUntil(
+      tester,
+      () => frame()?.width == 1170 && frame()?.height == 2532,
+      'a 390×844 @3x frame, off the board',
+    );
+    expect(find.byType(RaccoonBoard), findsNothing);
+    await _screenshot(tester, '6-phone-from-board');
+
     await tester.tap(find.byKey(DevicesButtonFrame.buttonKey));
     await tester.pump();
     expect(find.byType(DevicesMenuFrame), findsOneWidget);
-    await _screenshot(tester, '6-devices', wholeView: true);
+    await _screenshot(tester, '7-devices', wholeView: true);
     await tester.tap(find.byKey(DevicesButtonFrame.buttonKey));
     await tester.pump();
 

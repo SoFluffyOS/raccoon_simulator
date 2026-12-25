@@ -12,6 +12,7 @@ class AppViewport extends StatelessWidget {
     super.key,
     required this.connection,
     required this.preset,
+    required this.touch,
   });
 
   /// Wraps exactly the app's pixels, for screenshots.
@@ -20,6 +21,9 @@ class AppViewport extends StatelessWidget {
   final RunnerConnection connection;
   final SizePreset preset;
 
+  /// Whether the mouse goes to the app as a finger.
+  final bool touch;
+
   @override
   Widget build(BuildContext context) {
     final screen = RepaintBoundary(
@@ -27,6 +31,7 @@ class AppViewport extends StatelessWidget {
       child: RaccoonView(
         connection: connection,
         pixelRatio: preset.pixelRatio,
+        touch: touch,
       ),
     );
     final size = preset.size;

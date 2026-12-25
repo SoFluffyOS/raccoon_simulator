@@ -77,7 +77,7 @@ final class SimulatorServices {
     );
     final run = RunViewModel(log: log, start: startFlutter);
     final agentRuns = AgentRuns(log: log, start: startFlutter);
-    final viewer = ViewerViewModel();
+    final viewer = ViewerViewModel(settings: settings);
     final board = BoardViewModel(
       settings: settings,
       sizes: AppSizes.forHost(host.environment),
@@ -139,9 +139,10 @@ final class SimulatorServices {
   RaccoonControlServer? _server;
   var _disposed = false;
 
-  /// Checks the runtime and sets up what is missing, restores the recent
+  /// Restores the viewer, checks the runtime and sets up what is missing, restores the recent
   /// projects, and applies [options].
   Future<void> init(SimulatorOptions options) async {
+    await viewer.init();
     await runtime.init();
     if (options.setUp) unawaited(runtime.setUp());
     await project.init(initialDirectory: options.project);

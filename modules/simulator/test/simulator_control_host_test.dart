@@ -36,7 +36,7 @@ void main() {
     runner = await FakeRunner.start(p.join(temp.path, 'hello@phone.sock'));
     sessions = SessionService(connect: RunnerClient.connect);
     sessions.follow([watched(temp.path)]);
-    viewer = ViewerViewModel();
+    viewer = ViewerViewModel(settings: MemorySettingsStore());
     board = BoardViewModel(settings: MemorySettingsStore());
     log = RunLog();
     agentRuns = AgentRuns(
