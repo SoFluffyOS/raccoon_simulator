@@ -72,6 +72,9 @@ class ViewerFrame extends StatelessWidget {
     final preset = context.select<ViewerViewModel, SizePreset>(
       (viewModel) => viewModel.preset,
     );
+    final touchMode = context.select<ViewerViewModel, bool>(
+      (viewModel) => viewModel.touchMode,
+    );
     // The simulator's run folder comes first, see SimulatorServices.
     final directory = context.select<SessionService, String?>(
       (service) => service.directories.firstOrNull,
@@ -96,6 +99,7 @@ class ViewerFrame extends StatelessWidget {
         progress: progress,
         error: error,
         preset: preset,
+        touchMode: touchMode,
         directory: directory,
         setup: setup,
       ),
@@ -112,6 +116,7 @@ class ViewerFrame extends StatelessWidget {
     required String? progress,
     required String? error,
     required SizePreset preset,
+    required bool touchMode,
     required String? directory,
     required _Setup setup,
   }) {
@@ -127,7 +132,11 @@ class ViewerFrame extends StatelessWidget {
           plugins: startup.plugins,
         );
       }
-      return AppViewport(connection: session.client, preset: preset);
+      return AppViewport(
+        connection: session.client,
+        preset: preset,
+        touch: touchMode,
+      );
     }
     if (refused) {
       return ViewerMessage(

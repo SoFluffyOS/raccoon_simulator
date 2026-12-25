@@ -1,13 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:simulator/features/viewer/viewer.dart';
+import 'package:simulator/services/services.dart';
 
 void main() {
+  late MemorySettingsStore settings;
   late ViewerViewModel viewer;
   late int notified;
 
   setUp(() {
+    settings = MemorySettingsStore();
     notified = 0;
-    viewer = ViewerViewModel()..addListener(() => notified++);
+    viewer = ViewerViewModel(settings: settings)..addListener(() => notified++);
   });
 
   tearDown(() => viewer.dispose());
@@ -38,5 +41,19 @@ void main() {
       ..select(SizePreset.tablet);
     expect(viewer.boardOn, isFalse);
     expect(viewer.shownPreset, SizePreset.tablet);
+  });
+
+  test('touch mode is on until turned off, and stays off', () async {
+    await viewer.init();
+    expect(viewer.touchMode, isTrue);
+
+    await viewer.toggleTouchMode();
+    expect(viewer.touchMode, isFalse);
+    expect(notified, 1);
+
+    final next = ViewerViewModel(settings: settings);
+    addTearDown(next.dispose);
+    await next.init();
+    expect(next.touchMode, isFalse);
   });
 }

@@ -74,7 +74,12 @@ void main() {
     _report('frame ${_kindOf(frame())}');
     await _screenshot(tester, '1-running');
 
-    await tester.tap(find.byType(RaccoonView));
+    // A mouse click, which touch mode sends the app as a finger's tap.
+    expect(services.viewer.touchMode, isTrue);
+    await tester.tap(
+      find.byType(RaccoonView),
+      kind: ui.PointerDeviceKind.mouse,
+    );
     await _pumpUntil(
       tester,
       () async => await centre() == _green,

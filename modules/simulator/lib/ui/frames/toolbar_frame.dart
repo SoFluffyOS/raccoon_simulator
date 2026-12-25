@@ -11,7 +11,8 @@ import 'package:simulator/utils/utils.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 /// The top bar: the shown app and its state, then compact icon buttons for
-/// Run or Stop, hot reload, hot restart, the size presets and settings.
+/// Run or Stop, hot reload, hot restart, the size presets, touch mode, the
+/// devices, the board and settings.
 ///
 /// Run and the reloads are for runs started here. An app run from an editor
 /// reloads from the editor, so they only appear with a project open.
@@ -177,6 +178,7 @@ class ToolbarFrame extends StatelessWidget {
             const ToolbarSeparator(),
           ],
           const PresetBarFrame(),
+          const TouchButtonFrame(),
           const DevicesButtonFrame(),
           IconToolButton(
             key: boardKey,

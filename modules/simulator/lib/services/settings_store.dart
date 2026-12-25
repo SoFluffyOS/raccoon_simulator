@@ -12,6 +12,12 @@ abstract interface class SettingsStore {
 
   Future<void> setPrivateSockets(bool value);
 
+  /// Whether the mouse goes to the app as a finger; null until the user
+  /// chose.
+  Future<bool?> touchMode();
+
+  Future<void> setTouchMode(bool value);
+
   /// The board's layout for a project directory, as the board saved it;
   /// null until it did.
   Future<String?> boardLayout(String directory);
@@ -33,6 +39,7 @@ final class PreferencesSettingsStore implements SettingsStore {
 
   static const _recentKey = 'recentProjects';
   static const _privateKey = 'privateSockets';
+  static const _touchKey = 'touchMode';
   static const _boardKey = 'board';
   static const _cameraKey = 'camera';
 
@@ -52,6 +59,13 @@ final class PreferencesSettingsStore implements SettingsStore {
   @override
   Future<void> setPrivateSockets(bool value) =>
       _preferences.setBool(_privateKey, value);
+
+  @override
+  Future<bool?> touchMode() => _preferences.getBool(_touchKey);
+
+  @override
+  Future<void> setTouchMode(bool value) =>
+      _preferences.setBool(_touchKey, value);
 
   @override
   Future<String?> boardLayout(String directory) =>
@@ -81,6 +95,7 @@ final class MemorySettingsStore implements SettingsStore {
 
   List<String> _recent;
   bool? _private;
+  bool? _touch;
   final _boards = <String, String>{};
   final _cameras = <String, String>{};
 
@@ -96,6 +111,12 @@ final class MemorySettingsStore implements SettingsStore {
 
   @override
   Future<void> setPrivateSockets(bool value) async => _private = value;
+
+  @override
+  Future<bool?> touchMode() async => _touch;
+
+  @override
+  Future<void> setTouchMode(bool value) async => _touch = value;
 
   @override
   Future<String?> boardLayout(String directory) async => _boards[directory];

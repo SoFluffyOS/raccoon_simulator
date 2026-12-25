@@ -123,4 +123,24 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('touch mode is on, turns off, and waits on the board', (
+    tester,
+  ) async {
+    final services = await open(tester, const Size(1360, 880));
+    IconToolButton button() =>
+        tester.widget(find.byKey(TouchButtonFrame.buttonKey));
+    expect(button().selected, isTrue);
+
+    await tester.tap(find.byKey(TouchButtonFrame.buttonKey));
+    await tester.pump();
+    expect(button().selected, isFalse);
+    expect(services.viewer.touchMode, isFalse);
+
+    await tester.tap(find.byKey(ToolbarFrame.boardKey));
+    await tester.pump();
+    expect(button().onTap, isNull);
+
+    await tester.pumpWidget(const SizedBox());
+  });
 }

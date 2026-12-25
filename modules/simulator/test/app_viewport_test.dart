@@ -1,5 +1,7 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:raccoon/raccoon.dart' show PointerDevice;
 import 'package:raccoon_view/raccoon_view.dart';
 import 'package:simulator/features/viewer/viewer.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
@@ -11,6 +13,7 @@ void main() {
     WidgetTester tester,
     SizePreset preset, {
     Size viewport = const Size(800, 600),
+    bool touch = true,
   }) async {
     tester.view
       ..physicalSize = viewport
@@ -22,7 +25,11 @@ void main() {
         data: FluffyThemeData.fallback(),
         child: Directionality(
           textDirection: TextDirection.ltr,
-          child: AppViewport(connection: connection, preset: preset),
+          child: AppViewport(
+            connection: connection,
+            preset: preset,
+            touch: touch,
+          ),
         ),
       ),
     );
@@ -77,4 +84,28 @@ void main() {
     expect(down.x, closeTo(390 * 3 / 2, 3));
     expect(down.y, closeTo(844 * 3 / 2, 3));
   });
+
+  for (final (touch, device) in [
+    (true, PointerDevice.POINTER_DEVICE_TOUCH),
+    (false, PointerDevice.POINTER_DEVICE_MOUSE),
+  ]) {
+    testWidgets('with touch $touch, a mouse drag goes as ${device.name}', (
+      tester,
+    ) async {
+      final connection = await pumpViewport(
+        tester,
+        SizePreset.phone,
+        touch: touch,
+      );
+      await tester.dragFrom(
+        tester.getCenter(find.byType(RaccoonView)),
+        const Offset(0, -100),
+        kind: PointerDeviceKind.mouse,
+      );
+      expect(connection.pointers, isNotEmpty);
+      expect(connection.pointers.map((event) => event.device).toSet(), {
+        device,
+      });
+    });
+  }
 }

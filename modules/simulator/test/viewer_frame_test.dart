@@ -43,7 +43,7 @@ void main() {
     log = RunLog();
     run = RunViewModel(log: log);
     agentRuns = AgentRuns(log: log);
-    viewer = ViewerViewModel();
+    viewer = ViewerViewModel(settings: MemorySettingsStore());
     board = BoardViewModel(settings: MemorySettingsStore());
     final host = HostInfo(
       operatingSystem: 'linux',
