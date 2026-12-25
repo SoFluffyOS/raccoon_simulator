@@ -4,8 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:simulator/features/viewer/view_models/view_models.dart';
 import 'package:simulator/ui/widgets/widgets.dart';
 
-/// The toolbar's touch mode button. Inert on the board, whose frames take
-/// the mouse as a mouse.
+/// The toolbar's touch mode button, for the one app and the board alike.
 class TouchButtonFrame extends StatelessWidget {
   const TouchButtonFrame({super.key});
 
@@ -16,23 +15,15 @@ class TouchButtonFrame extends StatelessWidget {
     final touchMode = context.select<ViewerViewModel, bool>(
       (viewModel) => viewModel.touchMode,
     );
-    final boardOn = context.select<ViewerViewModel, bool>(
-      (viewModel) => viewModel.boardOn,
-    );
-    final viewModel = context.read<ViewerViewModel>();
     return IconToolButton(
       key: buttonKey,
       icon: LucideIcons.pointer,
-      tooltip: switch ((boardOn, touchMode)) {
-        (true, _) => 'Touch mode: not on the board',
-        (false, true) => 'Touch mode on: drag to scroll, like a finger',
-        (false, false) => 'Touch mode off: the mouse is a mouse',
+      tooltip: switch (touchMode) {
+        true => 'Touch mode on: drag to scroll, like a finger',
+        false => 'Touch mode off: the mouse is a mouse',
       },
-      selected: touchMode && !boardOn,
-      onTap: switch (boardOn) {
-        true => null,
-        false => viewModel.toggleTouchMode,
-      },
+      selected: touchMode,
+      onTap: context.read<ViewerViewModel>().toggleTouchMode,
     );
   }
 }

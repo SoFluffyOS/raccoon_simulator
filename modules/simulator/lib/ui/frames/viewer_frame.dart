@@ -226,6 +226,9 @@ class _Board extends StatelessWidget {
       ].join('\n'),
     );
     final agentRuns = context.read<AgentRuns>();
+    final touchMode = context.select<ViewerViewModel, bool>(
+      (viewModel) => viewModel.touchMode,
+    );
     final caption = context.fluffyTheme.typography.caption2;
     return ColoredBox(
       color: Palette.viewport,
@@ -258,6 +261,7 @@ class _Board extends StatelessWidget {
         ink: Palette.textMuted,
         titleStyle: caption,
         menuColor: Palette.surface,
+        touch: touchMode,
         empty: Text(
           'Run the project on raccoon from your editor: it shows up here. '
           'Pick its size from the frame\'s title.',

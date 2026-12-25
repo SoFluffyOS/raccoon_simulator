@@ -124,7 +124,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('touch mode is on, turns off, and waits on the board', (
+  testWidgets('touch mode is on, turns off, and holds for the board', (
     tester,
   ) async {
     final services = await open(tester, const Size(1360, 880));
@@ -137,9 +137,15 @@ void main() {
     expect(button().selected, isFalse);
     expect(services.viewer.touchMode, isFalse);
 
+    RaccoonBoard board() => tester.widget(find.byType(RaccoonBoard));
     await tester.tap(find.byKey(ToolbarFrame.boardKey));
     await tester.pump();
-    expect(button().onTap, isNull);
+    expect(board().touch, isFalse);
+
+    await tester.tap(find.byKey(TouchButtonFrame.buttonKey));
+    await tester.pump();
+    expect(button().selected, isTrue);
+    expect(board().touch, isTrue);
 
     await tester.pumpWidget(const SizedBox());
   });
